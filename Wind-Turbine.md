@@ -1,3 +1,9 @@
+## Small Wind Turbines (100-500 Watts)
+- Rotor Diameter: 3 to 6 feet (1 to 2 meters)
+- Tower Height: 10 to 20 feet (3 to 6 meters)
+- Typical Applications: Power small electronics, lighting, or trickle-charging batteries.
+
+
 <html><head></head><body>
 <hr>
 <h3><strong>Step-by-Step Guide to Building a Small Wind Turbine</strong></h3>
