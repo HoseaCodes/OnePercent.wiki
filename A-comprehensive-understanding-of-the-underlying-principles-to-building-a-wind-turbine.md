@@ -194,3 +194,15 @@ To maximize power output:
 3. Consider altitude effects on air density
 4. Use efficient airfoil profiles
 5. Implement proper blade twist
+
+<iframe src="https://codesandbox.io/embed/z4hmgj?view=editor+%2B+preview&module=%2Fsrc%2FApp.js"
+     style="width:100%; height: 500px; border:0; border-radius: 4px; overflow:hidden;"
+     title="stupefied-shaw"
+     allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
+     sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
+   ></iframe>
+
+<a href="https://codesandbox.io/p/sandbox/z4hmgj">
+  <img alt="Edit stupefied-shaw" src="https://codesandbox.io/static/img/play-codesandbox.svg">
+</a>
+
