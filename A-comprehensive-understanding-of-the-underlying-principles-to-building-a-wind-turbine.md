@@ -575,3 +575,228 @@ Key Relationships to Remember:
 4. Total efficiency is typically 30-45% of available wind power
 
 
+
+```tsx
+import React, { useState } from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
+
+const TurbinePowerCurve = () => {
+  const [bladeLength, setBladeLength] = useState(1.5);
+  const [cutInSpeed, setCutInSpeed] = useState(3);
+  const [ratedSpeed, setRatedSpeed] = useState(12);
+  const [cutOutSpeed, setCutOutSpeed] = useState(25);
+  const [turbineType, setTurbineType] = useState('HAWT');
+
+  // Constants
+  const airDensity = 1.225; // kg/m³
+  const betzLimit = 0.593;
+  
+  const getEfficiency = (type) => {
+    const efficiencies = {
+      'HAWT': 0.45, // Horizontal Axis
+      'VAWT': 0.35, // Vertical Axis
+      'Savonius': 0.30, // Drag-based
+    };
+    return efficiencies[type];
+  };
+
+  const calculatePower = (speed, type) => {
+    const sweptArea = type === 'HAWT' ? 
+      Math.PI * Math.pow(bladeLength, 2) : // HAWT
+      2 * bladeLength * (bladeLength * 1.5); // VAWT/Savonius
+      
+    if (speed < cutInSpeed) return 0;
+    if (speed > cutOutSpeed) return 0;
+    
+    const theoreticalPower = 0.5 * airDensity * sweptArea * Math.pow(speed, 3);
+    const actualPower = theoreticalPower * betzLimit * getEfficiency(type);
+    
+    if (speed > ratedSpeed) {
+      return calculatePower(ratedSpeed, type); // Return rated power
+    }
+    
+    return actualPower;
+  };
+
+  const generateData = () => {
+    const data = [];
+    for (let speed = 0; speed <= 30; speed += 0.5) {
+      data.push({
+        speed,
+        HAWT: calculatePower(speed, 'HAWT'),
+        VAWT: calculatePower(speed, 'VAWT'),
+        Savonius: calculatePower(speed, 'Savonius')
+      });
+    }
+    return data;
+  };
+
+  return (
+    <Card className="w-full max-w-4xl">
+      <CardHeader>
+        <CardTitle>Wind Turbine Power Curve Comparison</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <label className="block text-sm font-medium">Blade Length (m)</label>
+            <input
+              type="range"
+              min="0.5"
+              max="3"
+              step="0.1"
+              value={bladeLength}
+              onChange={(e) => setBladeLength(parseFloat(e.target.value))}
+              className="w-full"
+            />
+            <div className="text-sm">{bladeLength} m</div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-sm font-medium">Cut-in Speed (m/s)</label>
+            <input
+              type="range"
+              min="2"
+              max="5"
+              step="0.5"
+              value={cutInSpeed}
+              onChange={(e) => setCutInSpeed(parseFloat(e.target.value))}
+              className="w-full"
+            />
+            <div className="text-sm">{cutInSpeed} m/s</div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-sm font-medium">Rated Speed (m/s)</label>
+            <input
+              type="range"
+              min="8"
+              max="15"
+              step="0.5"
+              value={ratedSpeed}
+              onChange={(e) => setRatedSpeed(parseFloat(e.target.value))}
+              className="w-full"
+            />
+            <div className="text-sm">{ratedSpeed} m/s</div>
+          </div>
+
+          <LineChart
+            width={700}
+            height={400}
+            data={generateData()}
+            margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="speed" label={{ value: 'Wind Speed (m/s)', position: 'bottom' }} />
+            <YAxis label={{ value: 'Power Output (W)', angle: -90, position: 'insideLeft' }} />
+            <Tooltip />
+            <Legend />
+            <Line type="monotone" dataKey="HAWT" stroke="#2563eb" name="Horizontal Axis" />
+            <Line type="monotone" dataKey="VAWT" stroke="#16a34a" name="Vertical Axis" />
+            <Line type="monotone" dataKey="Savonius" stroke="#dc2626" name="Savonius" />
+          </LineChart>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default TurbinePowerCurve;
+
+```
+
+1. HORIZONTAL AXIS WIND TURBINES (HAWT):
+- Highest efficiency (~45% of Betz limit)
+- Key characteristics:
+  * Must face into wind (needs yaw system)
+  * Longer blades = more power (r² relationship)
+  * Typical cut-in speed: 3-4 m/s
+  * Best for steady, unidirectional winds
+
+Application of Principles:
+```python
+def hawt_design_parameters(wind_speed, desired_power):
+    # Calculate required blade length
+    efficiency = 0.45
+    betz = 0.593
+    air_density = 1.225
+    
+    # Solve for radius (r) using P = ½ρπr²v³ × betz × efficiency
+    radius = math.sqrt(
+        (2 * desired_power) / 
+        (air_density * math.pi * wind_speed**3 * betz * efficiency)
+    )
+    
+    return radius
+```
+
+2. VERTICAL AXIS WIND TURBINES (VAWT):
+- Medium efficiency (~35% of Betz limit)
+- Key characteristics:
+  * Works with wind from any direction
+  * Lower noise output
+  * Good for turbulent winds
+  * More suitable for urban environments
+
+Application of Principles:
+```python
+def vawt_design_parameters(height, diameter):
+    # Calculate swept area
+    swept_area = height * diameter
+    
+    # Calculate optimal TSR (Tip Speed Ratio)
+    optimal_tsr = 2.5  # Lower than HAWT
+    
+    # Calculate optimal rotation speed
+    def get_optimal_rpm(wind_speed):
+        return (optimal_tsr * wind_speed * 60) / (math.pi * diameter)
+    
+    return swept_area, get_optimal_rpm
+```
+
+3. SAVONIUS ROTORS:
+- Lower efficiency (~30% of Betz limit)
+- Key characteristics:
+  * Simple drag-based design
+  * Very low cut-in speed
+  * High torque at low speeds
+  * Good for water pumping
+
+Application of Principles:
+```python
+def savonius_performance(diameter, height, wind_speed):
+    # Calculate drag coefficient
+    drag_coeff = 1.2
+    
+    # Calculate swept area
+    swept_area = diameter * height
+    
+    # Calculate torque
+    def get_torque(speed):
+        return (drag_coeff * air_density * swept_area * 
+                speed**2 * diameter) / 4
+    
+    return get_torque
+```
+
+Design Selection Guidelines:
+
+1. For High Wind Speeds (>7 m/s average):
+   - Use HAWT
+   - Optimize blade length for rated power
+   - Include robust brake system
+   - Design for high TSR (6-8)
+
+2. For Urban/Rooftop Installation:
+   - Consider VAWT
+   - Focus on low noise design
+   - Plan for turbulent wind conditions
+   - Use lower TSR (2-4)
+
+3. For Remote/Simple Applications:
+   - Consider Savonius
+   - Design for reliability over efficiency
+   - Optimize for low maintenance
+   - Focus on starting torque
+
