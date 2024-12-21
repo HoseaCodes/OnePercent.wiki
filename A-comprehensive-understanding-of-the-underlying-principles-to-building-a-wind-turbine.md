@@ -110,3 +110,87 @@ The power available would be:
 P = ½ × air density × swept area × wind speed³
 P = 0.5 × 1.225 × (π × 1²) × 5³
 
+
+### Power Calculations
+
+<iframe src="https://codesandbox.io/embed/tm4te?view=preview&module=%2Fsrc%2FApp.js"
+     style="width:100%; height: 500px; border:0; border-radius: 4px; overflow:hidden;"
+     title="eager-meadow-tm4te"
+     allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
+     sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
+   ></iframe>
+
+<a href="https://codesandbox.io/p/sandbox/eager-meadow-tm4te">
+  <img alt="Edit eager-meadow-tm4te" src="https://codesandbox.io/static/img/play-codesandbox.svg">
+</a>
+
+Let me break down the power calculations and blade design concepts:
+
+1. POWER CALCULATIONS:
+The power available in wind is calculated using:
+P = ½ × ρ × A × v³
+
+Where:
+- ρ (rho) = air density (kg/m³)
+- A = swept area (m²)
+- v = wind speed (m/s)
+
+Let's look at a real example:
+```python
+# Basic wind power calculation
+air_density = 1.225  # kg/m³ (at sea level)
+blade_length = 1     # meters
+wind_speed = 5       # m/s
+
+# Calculate swept area
+swept_area = 3.14159 * (blade_length ** 2)  # π * r²
+
+# Calculate theoretical power
+theoretical_power = 0.5 * air_density * swept_area * (wind_speed ** 3)
+print(f"Theoretical Power: {theoretical_power:.2f} Watts")
+
+# Calculate practical power (with Betz limit)
+practical_power = theoretical_power * 0.593
+print(f"Maximum Practical Power: {practical_power:.2f} Watts")
+```
+
+2. KEY FACTORS AFFECTING POWER:
+- Wind Speed (v³): Doubling wind speed increases power by 8 times!
+- Blade Length (r²): Doubling blade length increases power by 4 times
+- Air Density: Decreases with altitude and temperature
+
+3. BLADE DESIGN PRINCIPLES:
+The key aspects of blade design are:
+
+a) Airfoil Shape:
+- Similar to airplane wings
+- Creates lift force that turns the turbine
+- Common profiles: NACA 4412, NACA 4415
+
+b) Blade Twist:
+- Blades are twisted from root to tip
+- Optimizes angle of attack along blade length
+- Typically 10-20 degrees of total twist
+
+c) Blade Number:
+- Most small turbines use 3 blades
+- Compromise between efficiency and cost
+- More blades = smoother operation but more cost
+
+4. PRACTICAL DESIGN CONSIDERATIONS:
+- Tip Speed Ratio (TSR) = blade tip speed / wind speed
+  - Optimal TSR for small turbines: 4-7
+  - Higher TSR = more efficiency but more noise
+- Material selection:
+  - Small turbines often use:
+    - Wood (cheap, easy to work with)
+    - Fiberglass (durable, moderate cost)
+    - 3D printed materials (for prototypes)
+
+5. POWER OPTIMIZATION:
+To maximize power output:
+1. Choose optimal blade length for your needs
+2. Design for local average wind speeds
+3. Consider altitude effects on air density
+4. Use efficient airfoil profiles
+5. Implement proper blade twist
