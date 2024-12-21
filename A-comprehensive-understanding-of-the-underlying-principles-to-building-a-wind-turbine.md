@@ -195,6 +195,9 @@ To maximize power output:
 4. Use efficient airfoil profiles
 5. Implement proper blade twist
 
+
+I'll break down all three aspects in detail. Let's start with visualizing blade profiles and understanding the calculations.
+
 <iframe src="https://codesandbox.io/embed/z4hmgj?view=editor+%2B+preview&module=%2Fsrc%2FApp.js"
      style="width:100%; height: 500px; border:0; border-radius: 4px; overflow:hidden;"
      title="stupefied-shaw"
@@ -202,7 +205,240 @@ To maximize power output:
      sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
    ></iframe>
 
+
 <a href="https://codesandbox.io/p/sandbox/z4hmgj">
   <img alt="Edit stupefied-shaw" src="https://codesandbox.io/static/img/play-codesandbox.svg">
 </a>
 
+1. DETAILED BLADE DESIGN:
+
+a) Airfoil Profiles for Small Turbines:
+- NACA 4412 (shown in diagram):
+  * 4% maximum camber at 40% chord
+  * 12% maximum thickness
+  * Good for wind speeds 4-8 m/s
+  
+- NACA 4415:
+  * Similar to 4412 but thicker (15%)
+  * More robust, good for larger blades
+  * Better for turbulent conditions
+
+b) Optimal Chord Length Calculation:
+```python
+def calculate_chord_length(r, R, TSR):
+    """
+    r = radius at point of calculation
+    R = total blade length
+    TSR = tip speed ratio (typically 4-7)
+    """
+    B = 3  # number of blades
+    CL = 1.0  # lift coefficient
+    
+    chord = (16 * math.pi * r) / (B * CL * TSR)
+    return chord
+```
+
+2. BLADE TWIST CALCULATION:
+
+The optimal twist angle varies along the blade length. Here's how to calculate it:
+
+```python
+import math
+
+def calculate_twist_angle(r, R, TSR):
+    """
+    Calculate twist angle at any point along blade
+    r = radius at point of calculation
+    R = total blade length
+    TSR = tip speed ratio
+    """
+    # Local speed ratio
+    local_TSR = (r * TSR) / R
+    
+    # Optimal angle of attack (typically 5-8 degrees)
+    alpha = 6  # degrees
+    
+    # Calculate twist angle
+    phi = math.degrees(math.atan(2/3 / local_TSR))
+    twist_angle = phi - alpha
+    
+    return twist_angle
+```
+
+Typical distribution:
+- Root (25% radius): 15-20°
+- Mid (50% radius): 8-12°
+- Tip (90% radius): 3-5°
+
+3. MATERIAL SELECTION GUIDE:
+
+Let me create a detailed comparison table for materials:
+
+| Material | Advantages | Disadvantages | Best For | Cost/m² |
+|----------|------------|---------------|----------|---------|
+| Wood (Pine/Cedar) | - Easy to work with<br>- Low cost<br>- Good fatigue resistance | - Requires sealing<br>- Limited shapes<br>- Weather sensitive | Blades < 1.5m | $20-30 |
+| Fiberglass | - Excellent strength<br>- Complex shapes possible<br>- Weather resistant | - Requires molds<br>- More skill needed<br>- Toxic during layup | Blades 1-3m | $50-100 |
+| 3D Printed PLA/PETG | - Rapid prototyping<br>- Complex shapes<br>- Easy iteration | - Limited strength<br>- UV sensitive<br>- Size limitations | Prototypes < 1m | $30-40 |
+| Carbon Fiber | - Highest strength<br>- Very lightweight<br>- Excellent fatigue resistance | - Very expensive<br>- Difficult to work with<br>- Requires expertise | High-performance > 2m | $150-300 |
+
+Material Selection Process:
+1. Determine blade length needed from power calculations
+2. Consider local wind conditions:
+   - High turbulence → more durable material
+   - Steady winds → lighter material okay
+3. Assess manufacturing capabilities:
+   - Basic tools → stick with wood
+   - Access to molds → consider fiberglass
+   - 3D printer → good for prototyping
+4. Calculate expected loads:
+   - Centrifugal force = m × ω² × r
+   - Bending moments from wind load
+5. Apply safety factor (typically 1.5-2.0)
+
+For a typical small wind turbine project (1-2m blade length), I recommend:
+1. Start with 3D printed prototypes to test design
+2. Move to wood for first functional version
+3. Upgrade to fiberglass if more performance needed
+
+I'll break this down into three comprehensive parts. Let's start with the force calculations since this will inform our design and printing parameters.
+
+1. BLADE FORCE CALCULATIONS:
+
+<iframe src="https://codesandbox.io/embed/5rgjkq?view=editor+%2B+preview&module=%2Fsrc%2FBladeForceCalculator.jsx"
+     style="width:100%; height: 500px; border:0; border-radius: 4px; overflow:hidden;"
+     title="cool-bardeen-5rgjkq"
+     allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
+     sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
+   ></iframe>
+
+
+<a href="https://codesandbox.io/p/sandbox/5rgjkq">
+  <img alt="Edit cool-bardeen-5rgjkq" src="https://codesandbox.io/static/img/play-codesandbox.svg">
+</a>
+
+
+2. 3D PRINTING CONSTRUCTION STEPS:
+
+Printing Parameters:
+```python
+# Recommended 3D printing parameters
+settings = {
+    "material": "PETG",  # More durable than PLA
+    "nozzle_temp": "235-245°C",
+    "bed_temp": "75-85°C",
+    "layer_height": "0.2mm",
+    "wall_thickness": "2.4mm",  # At least 6 perimeters
+    "infill": "30-40%",
+    "infill_pattern": "gyroid",  # Good for torsional loads
+    "print_speed": "40-50mm/s",
+    "fan_speed": "50%"
+}
+```
+
+Construction Steps:
+
+1. Blade Segmentation:
+   - Split blade into sections if longer than printer bed
+   - Design interlocking joints between sections
+   - Add alignment pins for assembly
+
+2. Print Orientation:
+   - Print blade lying flat
+   - Leading edge facing up
+   - Support material only where necessary
+
+3. Post-Processing:
+   - Sand surfaces smooth (120, 240, 400 grit)
+   - Apply UV-resistant clear coat
+   - Balance blades to within 1g of each other
+
+3. OPTIMIZED BLADE DESIGN FOR 5-10 M/S WIND RANGE:
+
+```python
+import math
+import numpy as np
+
+def design_optimal_blade(wind_speed_range=(5, 10), blade_length=1.0):
+    """
+    Design an optimal blade for given wind speed range
+    Returns dimensions for 3D printing
+    """
+    # Design parameters
+    avg_wind_speed = sum(wind_speed_range) / 2
+    TSR = 6  # Tip Speed Ratio
+    B = 3    # Number of blades
+    
+    # Calculate optimal RPM
+    optimal_rpm = (TSR * avg_wind_speed * 60) / (2 * math.pi * blade_length)
+    
+    # Generate blade sections
+    sections = 10
+    r_positions = np.linspace(0.2 * blade_length, blade_length, sections)
+    
+    blade_design = []
+    for r in r_positions:
+        # Local speed ratio
+        local_TSR = (r * TSR) / blade_length
+        
+        # Calculate chord length
+        chord = (16 * math.pi * r) / (B * 1.0 * TSR)  # 1.0 is lift coefficient
+        
+        # Calculate twist angle
+        phi = math.degrees(math.atan(2/3 / local_TSR))
+        twist = phi - 6  # 6° angle of attack
+        
+        # Calculate thickness
+        thickness = max(0.02, 0.15 * chord)  # Minimum 2mm for printability
+        
+        blade_design.append({
+            'radius': r,
+            'chord': chord,
+            'twist': twist,
+            'thickness': thickness
+        })
+    
+    return {
+        'design_wind_speed': avg_wind_speed,
+        'optimal_rpm': optimal_rpm,
+        'blade_length': blade_length,
+        'sections': blade_design
+    }
+
+# Generate design for example conditions
+design = design_optimal_blade()
+print("\nBlade Design Specifications:")
+print(f"Design Wind Speed: {design['design_wind_speed']} m/s")
+print(f"Optimal RPM: {design['optimal_rpm']:.0f}")
+print(f"Blade Length: {design['blade_length']} m")
+print("\nBlade Sections:")
+for i, section in enumerate(design['sections']):
+    print(f"\nSection {i+1}:")
+    print(f"Radius: {section['radius']:.3f} m")
+    print(f"Chord: {section['chord']:.3f} m")
+    print(f"Twist: {section['twist']:.1f}°")
+    print(f"Thickness: {section['thickness']:.3f} m")
+
+```
+
+Key Design Features:
+1. Root Section (20% radius):
+   - Thicker airfoil (18% thickness)
+   - Reinforced mounting points
+   - Gradual transition to main blade section
+
+2. Main Blade Section:
+   - NACA 4412 profile
+   - Variable twist (calculated in code)
+   - Internal support structures
+   - Lightweight but strong
+
+3. Tip Section:
+   - Tapered thickness
+   - Upwind curve to reduce noise
+   - Optional winglet for efficiency
+
+Print Assembly Tips:
+1. Add 2mm alignment pins between sections
+2. Design 30° scarf joints for strength
+3. Use metric M5 bolts for assembly
+4. Apply thread inserts in mounting holes
