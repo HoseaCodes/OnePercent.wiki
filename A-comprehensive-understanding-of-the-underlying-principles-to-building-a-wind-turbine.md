@@ -33,8 +33,6 @@
    - Notice how velocity is squared - this means wind speed is VERY important
    - If wind speed doubles, the energy increases by FOUR times!
 
-Let me show you a simple calculation to make this concrete:
-
 ```python
 # Example calculation of wind's kinetic energy
 mass_of_air = 1  # kg
